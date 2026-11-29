@@ -383,7 +383,7 @@
       if (text) (out.labels = out.labels || []).push({ p: V.addS(p, v, lf || 1.06), text, cls: (cls || '') + ' vec', kind: 'vectors' });
     };
     const dashedTri = (pts, color, alpha) => {
-      (out.meshes = out.meshes || []).push({ mesh: EL.ISO.polygon(pts), color: [...(color || C.pot), alpha == null ? 0.2 : alpha], lit: false });
+      (out.meshes = out.meshes || []).push({ mesh: EL.ISO.polygon(pts), color: [...(color || C.pot), alpha == null ? 0.2 : alpha], lit: false, guideFill: true });
       for (let i = 0; i < pts.length; i++) MH.dash(out, pts[i], pts[(i + 1) % pts.length], color || C.pot);
     };
     // Reference geometry is visible before a prediction; the solution construction stays gated by k.

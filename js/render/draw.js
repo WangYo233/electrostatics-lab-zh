@@ -61,7 +61,11 @@
     gl.useProgram(mp.p);
     gl.enableVertexAttribArray(mp.a.aP); gl.enableVertexAttribArray(mp.a.aN);
     gl.depthMask(false);
-    for (const o of tr) drawMesh(o.mesh, I, o.color, o.lit, o.lit === false ? 0 : 0.9);
+    for (const o of tr) {
+      if (o.guideFill) gl.disable(gl.DEPTH_TEST);
+      drawMesh(o.mesh, I, o.color, o.lit, o.lit === false ? 0 : 0.9);
+      if (o.guideFill) gl.enable(gl.DEPTH_TEST);
+    }
     gl.disableVertexAttribArray(mp.a.aP); gl.disableVertexAttribArray(mp.a.aN);
     // 叠加：电荷光晕（呼吸）与流动粒子
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
