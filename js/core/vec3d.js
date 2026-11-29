@@ -389,7 +389,7 @@
     // Reference geometry is visible before a prediction; the solution construction stays gated by k.
     if (active && pending && active.sim) {
       const m = active.sim;
-      dashedTri([M(m.a.p), P, M(m.b.p)], C.pot, 0.04);
+      dashedTri([M(m.a.p), P, M(m.b.p)], C.pot, 0.16);
       MH.dash(out, P, M(m.mid), C.ang);
       MH.mark(out, M(m.mid), m.mn, C.mark, Rr * 0.018);
     }
@@ -412,7 +412,7 @@
       if (active.id !== 'tetraHeight') { points.push({ n: t.hn, p: t.H }); segments.push([t.C, t.H], [t.mid, t.H]); }
       for (const q of points) if (!(out.labels || []).some(l => l.text === q.n)) MH.mark(out, M(q.p), q.n, C.mark, Rr * 0.018);
       for (const [a, b] of segments) MH.dash(out, M(a), M(b), C.ang);
-      if (active.id !== 'tetraHeight') dashedTri([M(t.mid), P, M(t.H)], C.pot, 0.07);
+      if (active.id !== 'tetraHeight') dashedTri([M(t.mid), P, M(t.H)], C.pot, 0.16);
       MH.right(out, M(t.G), V.sub(t.P, t.G), V.sub(t.mid, t.G), Rr * 0.025);
     }
     // Use the same symbols on geometric segments and field arrows as in the active proof.
@@ -432,7 +432,7 @@
     const s = pending ? null : steps[k];
     if (s && s.id === 'angle') {
       const [a, b] = s.g.items;
-      dashedTri([P, M(a.p), M(b.p)], C.pot, 0.08);
+      dashedTri([P, M(a.p), M(b.p)], C.pot, 0.16);
       MH.arc(out, P, V.sub(M(a.p), P), V.sub(M(b.p), P), Rr * 0.1, '∠' + a.label + d.pn + b.label);
       MH.arc(out, P, a.E, b.E, Rr * 0.06, angleLabel(s.th));
     }
