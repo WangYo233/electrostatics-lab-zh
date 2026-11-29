@@ -48,7 +48,7 @@
     }).filter(o => o && o.z <= 1).sort((a, b) => a.d - b.d)[0];
     const source = near(R.sources.map(s => ({ type: 'charge', key: s.label, title: s.label + ' 电荷', p: s.p, q: s.q })), 32);
     if (source && source.d <= 32) return source.o;
-    const pts = Object.keys(R.pts).filter(n => R.pts[n].p && !R.pts[n].vertex && !R.sources.some(s => s.label === n)).map(n => ({ type: 'point', key: 'point:' + n, title: '探针 ' + n, p: R.pts[n].p }));
+    const pts = Object.keys(R.pts).filter(n => R.pts[n].p && !R.sources.some(s => s.label === n)).map(n => ({ type: 'point', key: 'point:' + n, title: '点 ' + n, p: R.pts[n].p }));
     const point = near(pts, 28);
     if (point && point.d <= 28) return point.o;
     const geom = R.g, anchors = [];
@@ -113,8 +113,8 @@
       const P = R.pts[n];
       if (!P.p || R.sources.some(s => s.label === n)) continue;
       const inactive = !!focusedPts && !focusedPts.has(n);
-      if (P.vertex) { if (L.labels) out.labels.push({ id: 'point:' + n, p: M(P.p), text: n, cls: 'pt', hidden: inactive }); continue; }
       const look = W.appearance['point:' + n] || {};
+      if (P.vertex && !look.color && !look.size) { if (L.labels) out.labels.push({ id: 'point:' + n, p: M(P.p), text: n, cls: 'pt', hidden: inactive }); continue; }
       MH.mark(out, M(P.p), L.labels ? n : null, look.color ? U.hex(look.color) : C.mark, AD * 0.022 * (look.size || 1));
       if (L.labels) Object.assign(out.labels[out.labels.length - 1], { id: 'point:' + n, hidden: inactive });
     }

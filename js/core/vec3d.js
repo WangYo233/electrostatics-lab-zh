@@ -437,11 +437,15 @@
       const m = s.sim, g = s.g;
       if (m.opp) {
         MH.mark(out, M(m.mid), m.mn, C.mark, Rr * 0.018);
-        MH.tri(out, [M(m.pos.p), P, M(m.neg.p)], C.pot, 0.08);
+        MH.dash(out, M(m.pos.p), P, C.pot);
+        MH.dash(out, P, M(m.neg.p), C.pot);
+        MH.dash(out, M(m.neg.p), M(m.pos.p), C.pot);
         vec(V.add(P, S(m.pos.E)), S(m.neg.E), [...(m.neg.q > 0 ? C.pos : C.neg), 0.9], m.neg.n + '′', 'neg', 2, 0.55);
         if (s.id === 'similar') MH.arc(out, M(m.pos.p), V.sub(P, M(m.pos.p)), V.sub(M(m.neg.p), M(m.pos.p)), Rr * 0.08, '∠' + d.pn + m.pos.label + m.neg.label);
       } else {
-        MH.tri(out, [M(m.a.p), M(m.mid), P], C.pot, 0.08);
+        MH.dash(out, M(m.a.p), M(m.mid), C.pot);
+        MH.dash(out, M(m.mid), P, C.pot);
+        MH.dash(out, P, M(m.a.p), C.pot);
         MH.dash(out, P, M(m.mid), C.ang);
         MH.mark(out, M(m.mid), m.mn, C.mark, Rr * 0.018);
         MH.dash(out, V.add(P, S(m.a.E)), V.add(P, S(g.S))); MH.dash(out, V.add(P, S(m.b.E)), V.add(P, S(g.S)));
