@@ -149,7 +149,13 @@
 
     // 6. 坐标轴与刻度标签（标签颜色与该轴曲线一致；单位写在轴顶）
     g.strokeStyle = AXIS; g.lineWidth = 1;
+    const arrow = (x1, y1, x2, y2) => {
+      const a = Math.atan2(y2 - y1, x2 - x1), size = 5;
+      g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - size * Math.cos(a - 0.45), y2 - size * Math.sin(a - 0.45));
+      g.lineTo(x2 - size * Math.cos(a + 0.45), y2 - size * Math.sin(a + 0.45)); g.closePath(); g.fill();
+    };
     g.beginPath(); g.moveTo(L, T + plotH + 0.5); g.lineTo(R, T + plotH + 0.5); g.stroke();
+    g.fillStyle = AXIS; arrow(L, T + plotH, R, T + plotH);
     g.textBaseline = 'middle';
     for (const gr of live) {
       const left = gr.side === 'L', ax = Math.round(gr.x) + 0.5;
@@ -157,9 +163,11 @@
       let lastY = -1e9;
       gr.ticks.forEach(v => { const y = gr.Y(v); g.moveTo(ax, y); g.lineTo(ax + (left ? -4 : 4), y); });
       g.stroke();
+      g.fillStyle = AXIS; arrow(ax, T + plotH, ax, T);
       g.fillStyle = gr.col; g.textAlign = left ? 'right' : 'left';
       gr.ticks.forEach((v, k) => { const y = gr.Y(v); if (Math.abs(y - lastY) < 12) return; lastY = y; g.fillText(gr.labels[k], ax + (left ? -6 : 6), y); });
-      g.textBaseline = 'alphabetic'; g.fillText(gr.unit, ax + (left ? -6 : 6), T - 7); g.textBaseline = 'middle';
+      const quantities = [...new Set(gr.series.map(s => s.name.replace(/\([^)]*\)/g, '').trim()))].join(' / ');
+      g.textBaseline = 'alphabetic'; g.fillText(quantities + ' (' + gr.unit + ')', ax + (left ? -6 : 6), T - 7); g.textBaseline = 'middle';
     }
     g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'top';
     let lastX = -1e9;

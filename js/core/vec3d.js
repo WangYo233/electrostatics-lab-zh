@@ -456,7 +456,7 @@
       }
       if (s.id === 'similar') { MH.arc(out, P, m.a.E, m.b.E, Rr * 0.06, angleLabel(m.th)); MH.dash(out, P, V.add(P, S(g.S)), C.sum); }
     }
-    if (s && s.id === 'plane') MH.tri(out, s.g.items.map(x => M(x.p)), C.pot, 0.14);
+    if (s && s.id === 'plane') dashedTri(s.g.items.map(x => M(x.p)), C.pot, 0.16);
     steps.slice(0, k + 1).forEach(st => {
       if (!st.g) return;
       const g = st.g;

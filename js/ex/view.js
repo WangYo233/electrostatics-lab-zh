@@ -49,6 +49,10 @@
     const source = near(R.sources.map(s => ({ type: 'charge', key: s.label, title: s.label + ' 电荷', p: s.p, q: s.q })), 32);
     if (source && source.d <= 32) return source.o;
     const pts = Object.keys(R.pts).filter(n => R.pts[n].p && !R.sources.some(s => s.label === n)).map(n => ({ type: 'point', key: 'point:' + n, title: '点 ' + n, p: R.pts[n].p }));
+    if (W.last[2]?.kind === 'path') {
+      const f = W.last[2], p = V.lerp(R.pts[f.a].p, R.pts[f.b].p, f.s);
+      pts.push({ type: 'point', key: 'point:__route__', title: '动点 X', p });
+    }
     const point = near(pts, 28);
     if (point && point.d <= 28) return point.o;
     const geom = R.g, anchors = [];
@@ -134,7 +138,8 @@
     if (f && f.kind === 'path') {
       const a = R.pts[f.a].p, b = R.pts[f.b].p, p = V.lerp(a, b, f.s), s = R.field(p);
       out.lines.push({ pts: [M(a), M(b)], color: C.path, width: 1.6, dash: [0.12, 0.08] });
-      MH.mark(out, M(p), 'X', C.probe, AD * 0.025);
+      const look = W.appearance['point:__route__'] || {}, color = look.color ? U.hex(look.color) : C.probe;
+      MH.mark(out, M(p), 'X', color, AD * 0.025 * (look.size || 1));
       const proof = f.proof, phase = f.phase;
       const label = (p, text) => out.labels.push({ p: M(p), text, cls: 'pt vec' });
       const pathLength = out.labels.length;
@@ -189,7 +194,11 @@
     }
     // 解析场：在观察点画合场强（统一长度）并标出所在区域
     if (f && f.kind === 'probe') for (const [i, p] of f.pts.entries()) {
-      if (!R.pts[f.names?.[i]]) MH.mark(out, M(p), f.names?.[i] || 'P' + (i + 1), C.probe, AD * 0.025);
+      if (!R.pts[f.names?.[i]]) {
+        const look = W.appearance['point:' + (f.names?.[i] || 'P' + (i + 1))] || {};
+        MH.mark(out, M(p), f.names?.[i] || 'P' + (i + 1), look.color ? U.hex(look.color) : C.probe, AD * 0.025 * (look.size || 1));
+        out.labels[out.labels.length - 1].id = 'point:' + (f.names?.[i] || 'P' + (i + 1));
+      }
       MH.dash(out, [0, 0, 0], M(p), C.guide);
       out.labels.push({ p: M(V.mul(p, 0.5)), text: 'r=' + VA.cell(V.len(p)), cls: 'pt vec' });
       if (pb.sub === 'infinite-line') { const foot = [0, 0, p[2]]; MH.dash(out, M(foot), M(p), C.guide); out.labels.push({ p: M(V.lerp(foot, p, 0.5)), text: 'ρ=' + VA.cell(Math.hypot(p[0], p[1])), cls: 'pt vec' }); }
