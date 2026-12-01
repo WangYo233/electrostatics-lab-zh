@@ -19,6 +19,8 @@ assert.ok(hasPoint(before, 'M', step.sim.mid), 'prediction must show midpoint M 
 assert.ok(step.setup && step.setup.includes('M') && step.setup.includes('BC'), 'prediction must reuse M');
 assert.ok(!(before.labels || []).some(l => l.text === step.g.name), 'prediction must not reveal the requested resultant');
 assert.ok(hasPoint(draw(plan, i), 'M', step.sim.mid), 'midpoint remains visible after answering');
+const answeredSimilar = draw(plan, i);
+assert.ok(answeredSimilar.meshes?.some(mesh => mesh.guideFill), 'the similar-triangle construction remains filled after answering');
 let checked = 0;
 function checkPlan(steps, tag) {
   for (let j = 0; j < steps.length; j++) {
