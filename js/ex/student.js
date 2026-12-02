@@ -128,8 +128,17 @@
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h0 * dpr);
     const g = canvas.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h0);
     const bounds = pathBounds(R, a, b), proof = S.sol?.ans[S.qi]?.pathProof;
-    if (S.curveZoom === 'detail' && proof?.roots.length) bounds.min = Math.max(bounds.min, proof.roots[0] - (proof.special?.kind === 'trianglePN' ? 0.07 : 0.08));
-    const vals = Array.from({ length: 101 }, (_, i) => { const x = bounds.min + (bounds.max - bounds.min) * i / 100, q = V.lerp(R.pts[a].p, R.pts[b].p, x); return [x, R.field(q).V]; }).filter(x => isFinite(x[1]));
+    if (S.curveZoom === 'detail' && proof?.roots.length) {
+      const root = proof.roots.find(x => x >= bounds.min && x <= bounds.max);
+      if (root != null) {
+        const radius = proof.special?.kind === 'trianglePN' ? 0.07 : 0.08;
+        bounds.min = Math.max(bounds.min, root - radius);
+        bounds.max = Math.min(bounds.max, root + radius);
+      }
+    }
+    const samples = new Set(Array.from({ length: 401 }, (_, i) => bounds.min + (bounds.max - bounds.min) * i / 400));
+    if (proof) proof.roots.filter(x => x >= bounds.min && x <= bounds.max).forEach(x => samples.add(x));
+    const vals = [...samples].sort((x, y) => x - y).map(x => [x, proof ? proof.at(x).V : R.field(V.lerp(R.pts[a].p, R.pts[b].p, x)).V]).filter(x => isFinite(x[1]));
     if (!vals.length) return;
     const lo = Math.min(...vals.map(x => x[1])), hi = Math.max(...vals.map(x => x[1])), span = hi - lo || 1;
     g.font = '11px sans-serif';
