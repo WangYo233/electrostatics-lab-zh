@@ -25,7 +25,7 @@
     e.preventDefault();
     const canvas = U.$('#gl'), rect = canvas.getBoundingClientRect(), hit = W.pickContext(e.clientX - rect.left, e.clientY - rect.top);
     const menu = U.$('#elementStyle'), look = W.appearance[hit.key] || {}, isCharge = hit.type === 'charge', isPoint = hit.type === 'point', isGeometry = hit.type === 'geometry';
-    const source = isCharge && W.last && W.last[1].R.sources.find(s => s.label === hit.key);
+    const source = isCharge && W.last && W.last[1].R.sources.find(s => hit.key === 'charge:' + W.problemKey(W.last[0]) + ':' + s.label);
     const defaultColor = source ? (source.q > 0 ? EL.C.pos : EL.C.neg) : isPoint ? EL.C.mark : EL.C.geom;
     const saveLook = (changes, live) => { W.appearance[hit.key] = Object.assign({}, W.appearance[hit.key], changes); U.store.set('ex:appearance', W.appearance); if (W.last) W.show(...W.last); };
     const children = [h('b', null, hit.title)];
@@ -44,7 +44,7 @@
       W.layers.labels = value; X.renderChips(); if (W.last) W.show(...W.last); openElementStyle(e);
     }));
     const labels = W.r.scene.labels || [], keyOf = (label, i) => W.r.getLabelKey(label, i);
-    const ownKey = isCharge ? 'charge:' + hit.key : isPoint ? hit.key : null;
+    const ownKey = isCharge ? hit.key : isPoint ? hit.key : null;
     const own = labels.findIndex(label => label.id === ownKey);
     if (own >= 0) children.push(K.check('显示此元素标注', W.r.isLabelVisible(labels[own], own), value => W.r.setLabelVisible(keyOf(labels[own], own), value)));
     if (labels.length) children.push(h('details', null, h('summary', null, '逐项显示标注'), labels.map((label, i) =>

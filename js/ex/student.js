@@ -145,10 +145,12 @@
     const L = Math.max(45, g.measureText(U.fmt(hi, 3)).width + 12, g.measureText(U.fmt(lo, 3)).width + 12), T = 25, B = 30, RW = w - L - 14, RH = h0 - T - B;
     const Xp = x => L + (x - bounds.min) / (bounds.max - bounds.min) * RW, Yp = y => T + (hi - y) / span * RH;
     const dark = EL.theme === 'dark'; g.strokeStyle = dark ? '#718096' : '#68778a'; g.fillStyle = dark ? '#e5edf7' : '#263446'; g.lineWidth = 1; g.font = '11px sans-serif';
-    g.beginPath(); g.moveTo(L, T + RH); g.lineTo(L, T); g.lineTo(L + RW, T + RH); g.stroke();
+    g.beginPath(); g.moveTo(L, T + RH); g.lineTo(L, T); g.stroke();
+    g.beginPath(); g.moveTo(L, T + RH); g.lineTo(L + RW, T + RH); g.stroke();
     const head = 4;
     g.beginPath(); g.moveTo(L, T); g.lineTo(L - head / 2, T + head); g.lineTo(L + head / 2, T + head); g.closePath(); g.fill();
     g.beginPath(); g.moveTo(L + RW, T + RH); g.lineTo(L + RW - head, T + RH - head / 2); g.lineTo(L + RW - head, T + RH + head / 2); g.closePath(); g.fill();
+    const en = document.documentElement.lang.startsWith('en');
     g.textAlign = 'left'; g.fillText('φ (' + R.units.V + ')', 8, 13);
     g.textAlign = 'center'; g.fillText(en ? 's (dimensionless)' : 's（无量纲）', L + RW / 2, h0 - 2);
     g.textAlign = 'left'; g.fillText((en ? 's: ' : 's：') + bounds.min.toFixed(3) + '–' + bounds.max.toFixed(3), Math.max(L + 6, w - 132), 13);

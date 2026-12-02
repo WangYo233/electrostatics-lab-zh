@@ -7,6 +7,7 @@
   let SC = AD;
   const M = p => V.mul(p, SC);
   const W = X.W = { AD, M, layers: { geom: true, sphere: true, lines: false, flow: false, labels: true }, appearance: U.store.get('ex:appearance', {}), cache: new Map() };
+  W.problemKey = pb => pb.id || JSON.stringify([X.kindOf(pb), pb.tpl, pb.sub, pb.sp, pb.disk, pb.charges, pb.srcs]);
   const cached = (k, f) => { if (!W.cache.has(k)) { if (W.cache.size > 40) W.cache.delete(W.cache.keys().next().value); W.cache.set(k, f()); } return W.cache.get(k); };
 
   W.init = function () {
@@ -46,7 +47,7 @@
       const p = cam.toScreen(M(o.p));
       return p ? { o, d: Math.hypot(p[0] - x, p[1] - y), z: p[2] } : null;
     }).filter(o => o && o.z <= 1).sort((a, b) => a.d - b.d)[0];
-    const source = near(R.sources.map(s => ({ type: 'charge', key: s.label, title: s.label + ' 电荷', p: s.p, q: s.q })), 32);
+    const source = near(R.sources.map(s => ({ type: 'charge', key: 'charge:' + W.problemKey(W.last[0]) + ':' + s.label, title: s.label + ' 电荷', p: s.p, q: s.q })), 32);
     if (source && source.d <= 32) return source.o;
     const pts = Object.keys(R.pts).filter(n => R.pts[n].p && !R.sources.some(s => s.label === n)).map(n => ({ type: 'point', key: 'point:' + n, title: '点 ' + n, p: R.pts[n].p }));
     if (W.last[2]?.kind === 'path') {
@@ -68,7 +69,7 @@
   // f：{kind:'plan', plan, k} | {kind:'path', a, b, s} | {kind:'terms', at:[...]} | {kind:'point', at}
   W.show = function (pb, sol, f) {
     W.last = [pb, sol, f];
-    const R = sol.R, g = sol.R.g, C = EL.C, L = W.layers, geomLook = W.appearance.geometry || {}, geomColor = geomLook.color ? U.hex(geomLook.color) : C.geom, out = { lines: [], segs: [], meshes: [], spheres: [], arrows: [], labels: [], glows: [] };
+    const R = sol.R, g = sol.R.g, C = EL.C, L = W.layers, problemKey = W.problemKey(pb), geomLook = W.appearance.geometry || {}, geomColor = geomLook.color ? U.hex(geomLook.color) : C.geom, out = { lines: [], segs: [], meshes: [], spheres: [], arrows: [], labels: [], glows: [] };
     SC = AD / (R.ext || 1);
     const hide = f && f.hide, key = X.kindOf(pb) === 'tpl' ? pb.tpl : JSON.stringify([pb.bgs, pb.sub, pb.sp, pb.disk]);
     if (L.geom) {
@@ -108,9 +109,9 @@
     }
     const rr = AD * 0.05;
     for (const s of src) {
-      const look = W.appearance[s.label] || {}, col = look.color ? U.hex(look.color) : s.q > 0 ? C.pos : C.neg, size = look.size || 1;
+      const look = W.appearance['charge:' + problemKey + ':' + s.label] || {}, col = look.color ? U.hex(look.color) : s.q > 0 ? C.pos : C.neg, size = look.size || 1;
       out.spheres.push({ p: s.p, r: rr * size, color: col }); if (W.r.fx.glow) out.glows.push({ p: s.p, r: rr * size * 3, color: col, a: 0.45 });
-      if (L.labels) out.labels.push({ id: 'charge:' + s.label, p: s.p, text: U.chargeLabel(s.label, X.qText(s.q)), cls: s.q > 0 ? 'pos' : 'neg' });
+      if (L.labels) out.labels.push({ id: 'charge:' + problemKey + ':' + s.label, p: s.p, text: U.chargeLabel(s.label, X.qText(s.q)), cls: s.q > 0 ? 'pos' : 'neg' });
     }
     const focusedPts = f && f.kind === 'plan' ? new Set([f.plan.d.pn]) : f && f.kind === 'terms' ? new Set(f.at) : f && f.kind === 'path' ? new Set([f.a, f.b]) : f && f.kind === 'point' ? new Set([f.at]) : f && f.kind === 'probe' ? new Set(f.names || []) : null;
     for (const n in R.pts) {

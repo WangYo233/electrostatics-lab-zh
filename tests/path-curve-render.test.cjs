@@ -1,0 +1,30 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const root=path.join(__dirname,'..'),ctx={console,Math,performance:{now:()=>0},setTimeout,devicePixelRatio:1,document:{documentElement:{lang:'zh-CN'}},window:{addEventListener(){}}};
+ctx.window.window=ctx.window;vm.createContext(ctx);
+for(const m of fs.readFileSync(path.join(root,'examples.html'),'utf8').matchAll(/<script src="([^"]+)"/g)){
+  if(/\/(view|student|teacher|app|layout)\.js$/.test(m[1]))continue;
+  vm.runInContext(fs.readFileSync(path.join(root,m[1]),'utf8'),ctx,{filename:m[1]});
+}
+let source=fs.readFileSync(path.join(root,'js/ex/student.js'),'utf8');
+source=source.replace('  function animatePath() {','  window.EL.EX.testDrawPotentialCurve = drawPotentialCurve;\n  function animatePath() {');
+vm.runInContext(source,ctx,{filename:'js/ex/student.js'});
+const E=ctx.window.EL,X=E.EX,pb=X.BUILTIN.find(p=>p.id==='tpt-triangle-three-like'),sol=X.solve(pb),qi=sol.ans.findIndex(o=>o.q.t==='trend'&&o.q.a==='P'&&o.q.b==='M'),proof=sol.ans[qi].pathProof;
+X.S.sol=sol;X.S.qi=qi;X.S.curveZoom='detail';
+const strokes=[];let pathNow=[];
+const g={beginPath(){pathNow=[];},moveTo(x,y){pathNow.push(['M',x,y]);},lineTo(x,y){pathNow.push(['L',x,y]);},stroke(){strokes.push({color:this.strokeStyle,path:pathNow.slice()});},fill(){},closePath(){},setTransform(){},clearRect(){},measureText(t){return{width:String(t).length*6};},fillText(){},setLineDash(){},arc(){}};
+const canvas={clientWidth:420,clientHeight:240,width:0,height:0,getContext:()=>g};
+X.testDrawPotentialCurve(canvas,sol.R,'P','M',0.3);
+const axisColor=E.theme==='dark'?'#718096':'#68778a',axes=strokes.filter(s=>s.color===axisColor).slice(0,2);
+assert.equal(axes.length,2,'plot must draw two separate axes');
+assert.equal(axes[0].path.length,2,'vertical axis must not continue into the plot as a diagonal');
+assert.equal(axes[1].path.length,2,'horizontal axis is a separate segment');
+assert.equal(axes[1].path[0][2],axes[1].path[1][2],'horizontal axis must remain horizontal');
+const curve=strokes.find(s=>s.color==='#f28e2b');assert.ok(curve,'potential curve is drawn with its curve color');
+const rootS=proof.roots[0],rootX=axes[1].path[0][1]+(rootS-(rootS-0.07))/0.14*(axes[1].path[1][1]-axes[1].path[0][1]);
+const rootIndex=curve.path.findIndex(p=>p[0]==='L'&&Math.abs(p[1]-rootX)<1e-6);
+assert.ok(rootIndex>0&&rootIndex<curve.path.length-1,'the interior stationary point is included in the sampled curve');
+assert.ok(curve.path[rootIndex][2]<curve.path[0][2]&&curve.path[rootIndex][2]<curve.path.at(-1)[2],'the potential maximum must appear above both sides of the curve');
+const values=[0,0.25,0.5,0.75,0.9,proof.roots[0],1].map(s=>proof.at(s).V);
+assert.ok(values[0]<values[1]&&values[1]<values[2]&&values[2]<values[3]&&values[3]<values[4]&&values[4]<values[5]&&values[5]>values[6],'P→M potential rises to the calculated maximum then falls slightly');
+console.log('Path curve rendering: separate horizontal/vertical axes and the P→M potential maximum verified.');
