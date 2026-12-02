@@ -129,11 +129,11 @@
     const g = canvas.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h0);
     const bounds = pathBounds(R, a, b), proof = S.sol?.ans[S.qi]?.pathProof;
     if (S.curveZoom === 'detail' && proof?.roots.length) {
-      const root = proof.roots.find(x => x >= bounds.min && x <= bounds.max);
-      if (root != null) {
+      const roots = proof.roots.filter(x => x >= bounds.min && x <= bounds.max);
+      if (roots.length) {
         const radius = proof.special?.kind === 'trianglePN' ? 0.07 : 0.08;
-        bounds.min = Math.max(bounds.min, root - radius);
-        bounds.max = Math.min(bounds.max, root + radius);
+        bounds.min = Math.max(bounds.min, roots[0] - radius);
+        bounds.max = Math.min(bounds.max, roots[roots.length - 1] + radius);
       }
     }
     const samples = new Set(Array.from({ length: 401 }, (_, i) => bounds.min + (bounds.max - bounds.min) * i / 400));

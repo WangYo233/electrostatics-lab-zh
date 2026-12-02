@@ -44,6 +44,12 @@ for (const pb of X.BUILTIN) {
       } else if (p.special.kind === 'triangleMedianFull') {
         assert.equal(p.roots.length, 2); assert.ok(Math.abs(p.roots[0] - 2 / 3) < 1e-10); assert.ok(Math.abs(p.roots[1] - 0.856478903202023) < 1e-10);
         assert.ok(p.slope(0.2) < 0 && p.slope(0.8) > 0 && p.slope(0.95) < 0);
+        for (const root of p.roots) assert.ok(V.len(p.at(root).E) < 1e-7, 'on the symmetric median both stationary points have zero full field');
+        for (const [s, direction] of [[0.2, 1], [0.8, -1], [0.95, 1]]) {
+          const fieldAlongPath = V.dot(p.at(s).E, p.d);
+          assert.equal(Math.sign(fieldAlongPath), direction, 'field direction must reverse at both potential turning points');
+          assert.equal(Math.sign(fieldAlongPath), -Math.sign(p.slope(s)), 'E·dr/ds must equal −dV/ds');
+        }
       } else if (p.special.kind === 'trianglePN') {
         assert.equal(p.roots.length, 1); assert.ok(Math.abs(p.roots[0] - 0.9698432381197097) < 1e-10); assert.ok(p.slope(0.9) > 0 && p.slope(0.99) < 0);
       } else { assert.equal(p.special.kind, 'tetra'); assert.equal(p.roots.length, 0); for (let s = 0.01; s < 1; s += 0.01) assert.ok(p.slope(s) < 0); }

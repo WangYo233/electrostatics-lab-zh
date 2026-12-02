@@ -11,8 +11,8 @@ source=source.replace('  function animatePath() {','  window.EL.EX.testDrawPoten
 vm.runInContext(source,ctx,{filename:'js/ex/student.js'});
 const E=ctx.window.EL,X=E.EX,pb=X.BUILTIN.find(p=>p.id==='tpt-triangle-three-like'),sol=X.solve(pb),qi=sol.ans.findIndex(o=>o.q.t==='trend'&&o.q.a==='P'&&o.q.b==='M'),proof=sol.ans[qi].pathProof;
 X.S.sol=sol;X.S.qi=qi;X.S.curveZoom='detail';
-const strokes=[];let pathNow=[];
-const g={beginPath(){pathNow=[];},moveTo(x,y){pathNow.push(['M',x,y]);},lineTo(x,y){pathNow.push(['L',x,y]);},stroke(){strokes.push({color:this.strokeStyle,path:pathNow.slice()});},fill(){},closePath(){},setTransform(){},clearRect(){},measureText(t){return{width:String(t).length*6};},fillText(){},setLineDash(){},arc(){}};
+const strokes=[],texts=[];let pathNow=[],dash=[];
+const g={beginPath(){pathNow=[];},moveTo(x,y){pathNow.push(['M',x,y]);},lineTo(x,y){pathNow.push(['L',x,y]);},stroke(){strokes.push({color:this.strokeStyle,path:pathNow.slice(),dash:dash.slice()});},fill(){},closePath(){},setTransform(){},clearRect(){},measureText(t){return{width:String(t).length*6};},fillText(t){texts.push(String(t));},setLineDash(v){dash=v.slice();},arc(){}};
 const canvas={clientWidth:420,clientHeight:240,width:0,height:0,getContext:()=>g};
 X.testDrawPotentialCurve(canvas,sol.R,'P','M',0.3);
 const axisColor=E.theme==='dark'?'#718096':'#68778a',axes=strokes.filter(s=>s.color===axisColor).slice(0,2);
@@ -27,4 +27,12 @@ assert.ok(rootIndex>0&&rootIndex<curve.path.length-1,'the interior stationary po
 assert.ok(curve.path[rootIndex][2]<curve.path[0][2]&&curve.path[rootIndex][2]<curve.path.at(-1)[2],'the potential maximum must appear above both sides of the curve');
 const values=[0,0.25,0.5,0.75,0.9,proof.roots[0],1].map(s=>proof.at(s).V);
 assert.ok(values[0]<values[1]&&values[1]<values[2]&&values[2]<values[3]&&values[3]<values[4]&&values[4]<values[5]&&values[5]>values[6],'P→M potential rises to the calculated maximum then falls slightly');
+const medianAnswer=sol.ans.findIndex(o=>o.q.t==='trend'&&o.q.a==='A'&&o.q.b==='M'),median=sol.ans[medianAnswer].pathProof;
+assert.equal(median.roots.length,2,'the complete median has two stationary points');
+X.S.qi=medianAnswer;strokes.length=0;texts.length=0;dash=[];
+X.testDrawPotentialCurve(canvas,sol.R,'A','M',0.8);
+const medianCurve=strokes.find(s=>s.color==='#f28e2b'),turnMarkers=strokes.filter(s=>s.dash.join(',')==='3,3');
+assert.equal(turnMarkers.length,2,'the default detail view must show both direction reversals');
+for(const marker of turnMarkers)assert.ok(medianCurve.path.some(p=>Math.abs(p[1]-marker.path[0][1])<1e-6),'each field reversal must coincide with a plotted potential turning point');
+assert.ok(texts.some(t=>t.startsWith('s：0.587–0.936')),'zoomed interval must span both median turning points');
 console.log('Path curve rendering: separate horizontal/vertical axes and the P→M potential maximum verified.');
